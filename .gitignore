@@ -1,0 +1,8 @@
+/build*/
+*.bcmx
+*.bcmm
+__pycache__/
+# data and outputs of the evaluation kit (eval/README.md)
+/data/
+/results/
+*.part.dds

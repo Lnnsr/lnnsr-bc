@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository and on checkout, so shell scripts run on every platform
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.dds binary

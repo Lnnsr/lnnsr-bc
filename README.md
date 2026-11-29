@@ -21,9 +21,9 @@ per texel (raw BC1 / BC4 = 4, BC5 / BC7 = 8). Decode speed is for the whole set 
 |---|---:|---:|---:|---:|---:|
 | BC7 (bc7e), game-style | 200 | 4.732 | 3.947 (-16.6%) | 3.917 (-17.2%) | 0.34 GB/s |
 | BC7 RDO (bc7enc_rdo), game-style | 123 | 3.611 | 3.346 (-7.3%) | 3.307 (-8.4%) | 0.40 GB/s |
-| BC1, game-style | 111 | 2.120 | 1.780 (-16.1%) | 1.775 (-16.3%) | 0.47 GB/s |
+| BC1, game-style | 111 | 2.120 | 1.780 (-16.0%) | 1.775 (-16.3%) | 0.47 GB/s |
 | BC4, game-style | 60 | 2.656 | 2.308 (-13.1%) | 2.300 (-13.4%) | 0.50 GB/s |
-| BC5, game-style | 77 | 5.670 | 4.754 (-16.2%) | 4.718 (-16.8%) | 0.41 GB/s |
+| BC5, game-style | 77 | 5.670 | 4.754 (-16.2%) | 4.717 (-16.8%) | 0.41 GB/s |
 | BC5, Poly Haven normal maps | 38 | 7.396 | 6.340 (-14.3%) | 6.317 (-14.6%) | 0.38 GB/s |
 
 bcmix trades decoding speed for size. zstd decodes about 1.1 GB/s on one CPU core and is the better choice where

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use bcmix, please cite it as below."
-title: "bcmix: lossless recompression of GPU block-compressed textures with a GPU decoder (LNNSR-strong)"
+message: "If you use this software, please cite it as below."
+title: "LNNSR: lossless recompression of GPU block-compressed textures (LNNSR-strong, the bcmix library with a GPU decoder, and LNNSR-max)"
 type: software
 authors:
   - family-names: Tuntoolavest

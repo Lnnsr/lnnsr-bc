@@ -1,8 +1,10 @@
 # Reproducing the paper's lossless results
 
-This folder rebuilds the test sets of the paper and runs the lossless comparison with the released `bcmix` tool:
-LNNSR-strong (with and without its zstd fallback) against `zstd -19` and `xz -9e` on every BC1, BC4, BC5 and BC7 test
-set. Everything runs on one machine; a CUDA GPU makes the decode check much faster but is not required.
+This folder rebuilds the test sets of the paper and runs the lossless comparison with the released tools:
+LNNSR-strong (the `bcmix` tool, with and without its zstd fallback) against `zstd -19` and `xz -9e` on every BC1, BC4,
+BC5 and BC7 test set, and with `--max` LNNSR-max (the `lnnsr-max` Python package) on the BC1 and BC7 sets it was
+evaluated on. Everything runs on one machine; a CUDA GPU makes the LNNSR-strong decode check much faster but is not
+required.
 
 | File | Purpose |
 |---|---|
@@ -17,8 +19,12 @@ set. Everything runs on one machine; a CUDA GPU makes the decode check much fast
 
 ## Requirements
 
-- the `bcmix` tool of this repository (see the top-level README)
-- `bc7enc_rdo` (https://github.com/richgel999/bc7enc_rdo), built with ISPC for the `-U` (bc7e) encoder
+- the `bcmix` tool of this repository (`cmake -S strong -B build && cmake --build build`, see `strong/README.md`)
+- for `--max`: the `lnnsr-max` package of this repository with numpy and numba (`pip install ./max`)
+- `bc7enc_rdo` (https://github.com/richgel999/bc7enc_rdo), built with ISPC for the `-U` (bc7e) encoder; the paper
+  used commit b9438627
+- for the `xubc7_poly` set only (LNNSR-max): `basisu` of Basis Universal (https://github.com/BinomialLLC/basis_universal),
+  commit 073eb6a0 in the paper
 - Python 3.8+ with numpy and Pillow (only `prepare_game.py` needs them), `unzip`, and bash
 - about 15 GB of disk space for the source images and the encoded files
 
@@ -32,11 +38,15 @@ python eval/fetch_polyhaven.py data/poly_png
 bash eval/extract_game.sh data/game_raw data/game_extract
 python eval/prepare_game.py data/game_extract data/game      # writes data/game/{png,orig,manifest.csv}
 
-# 3. Encode every set (train and test halves)
+# 3. Encode every set (train and test halves); BASISU=path/to/basisu adds the xubc7_poly set
 bash eval/encode.sh path/to/bc7enc data/poly_png data/game data/dds 8
 
 # 4. Train, code and compare (all sets, or --sets bc7_poly bc1_game ...)
 python eval/run_eval.py build/bcmix data/dds results
+
+# 4b. The same with LNNSR-max too (CPU only, several hours: training is sequential and up to an hour per set);
+#     --max-chunk-rows 2 also codes independent chunks of 2 block rows (16 KiB of BC7, 8 KiB of BC1)
+python eval/run_eval.py build/bcmix data/dds results --max --max-chunk-rows 2
 ```
 
 `prepare_game.py` should reproduce `manifest_game.csv`; if an archive has changed since, the names or splits may
@@ -67,20 +77,24 @@ The paper's numbers for the full test sets (bits per texel over whole 4 x 4 bloc
 encoder single-threaded so that its output is reproducible, while the paper's RDO files came from a multi-threaded
 run, so those two rows can differ slightly.
 
-| set | test textures | zstd -19 | xz -9e | LNNSR-strong | + zstd fallback |
-|---|---:|---:|---:|---:|---:|
-| bc7_poly | 114 | 6.369 | 6.086 | 5.153 | 5.151 |
-| bc7_rdo_poly | 114 | 5.108 | 4.776 | 4.608 | 4.553 |
-| bc7_game | 200 | 4.732 | 4.428 | 3.947 | 3.917 |
-| bc7_rdo_game | 123 | 3.611 | 3.287 | 3.346 | 3.307 |
-| bc1_poly | 114 | 2.783 | 2.529 | 2.297 | 2.292 |
-| bc1_game | 111 | 2.120 | 1.891 | 1.780 | 1.775 |
-| bc1_orig | 56 | 1.461 | 1.279 | 1.238 | 1.221 |
-| bc4_game | 60 | 2.656 | 2.551 | 2.308 | 2.300 |
-| bc5_poly | 38 | 7.396 | 7.203 | 6.340 | 6.317 |
-| bc5_game | 77 | 5.670 | 5.397 | 4.754 | 4.717 |
-| bc5_orig | 52 | 4.123 | 3.825 | 3.462 | 3.382 |
+| set | test textures | zstd -19 | xz -9e | LNNSR-strong | + zstd fallback | LNNSR-max (`--max`) |
+|---|---:|---:|---:|---:|---:|---:|
+| bc7_poly | 114 | 6.369 | 6.086 | 5.153 | 5.151 | 5.005 |
+| bc7_rdo_poly | 114 | 5.108 | 4.776 | 4.608 | 4.553 | 4.454 |
+| bc7enc_poly | 114 | 6.411 | 6.113 | 5.114 | 5.114 | 4.956 |
+| xubc7_poly | 114 | 6.303 | 5.993 | 5.108 | 5.108 | 4.933 |
+| bc7_game | 200 | 4.732 | 4.428 | 3.947 | 3.917 | 3.737 |
+| bc7_rdo_game | 123 | 3.611 | 3.287 | 3.346 | 3.307 | 3.174 |
+| bc1_poly | 114 | 2.783 | 2.529 | 2.297 | 2.292 | 2.234 |
+| bc1_game | 111 | 2.120 | 1.891 | 1.780 | 1.775 | |
+| bc1_orig | 56 | 1.461 | 1.279 | 1.238 | 1.221 | |
+| bc4_game | 60 | 2.656 | 2.551 | 2.308 | 2.300 | |
+| bc5_poly | 38 | 7.396 | 7.203 | 6.340 | 6.317 | |
+| bc5_game | 77 | 5.670 | 5.397 | 4.754 | 4.717 | |
+| bc5_orig | 52 | 4.123 | 3.825 | 3.462 | 3.382 | |
 
-The `_orig` sets are Bistro's own shipped DDS files (BC1 and BC5), coded as shipped. The paper's other comparisons
+With `--max-chunk-rows 2`, LNNSR-max on independent chunks of 2 block rows gives bc7_poly 5.603, bc7_rdo_poly 5.021,
+bc7enc_poly 5.469, xubc7_poly 5.444 and bc1_poly 2.469. The `_orig` sets are Bistro's own shipped DDS files (BC1 and
+BC5), coded as shipped. The paper's other comparisons
 (Brotli, GPU zstd and GDeflate, `bc_packed`, `bc_crunch`, paq8px, cmix and the commercial codecs) use third-party
 tools with their own licenses and are not part of this kit.

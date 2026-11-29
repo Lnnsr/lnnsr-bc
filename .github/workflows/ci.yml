@@ -3,8 +3,8 @@ name: ci
 on: [push, pull_request]
 
 jobs:
-  cpu:
-    name: ${{ matrix.os }} (CPU decoder)
+  strong:
+    name: LNNSR-strong, ${{ matrix.os }} (CPU decoder)
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -18,7 +18,7 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install zstd
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBCMIX_CUDA=OFF
+        run: cmake -S strong -B build -DCMAKE_BUILD_TYPE=Release -DBCMIX_CUDA=OFF
       - name: Build
         run: cmake --build build -j
       - name: Test
@@ -28,3 +28,19 @@ jobs:
           python3 -m py_compile eval/*.py
           bash -n eval/encode.sh
           bash -n eval/extract_game.sh
+
+  max:
+    name: LNNSR-max (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install ./max
+      - name: Test
+        run: python max/tests/test_lnnsr_max.py

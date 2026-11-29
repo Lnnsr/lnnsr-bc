@@ -1,4 +1,4 @@
-/build*/
+build*/
 *.bcmx
 *.bcmm
 __pycache__/
@@ -6,3 +6,4 @@ __pycache__/
 /data/
 /results/
 *.part.dds
+*.lnmx

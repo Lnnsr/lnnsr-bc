@@ -6,8 +6,8 @@ does not have to be parallel. Its GPU-decodable version, LNNSR-strong, is the C+
 (bcmix).
 
 LNNSR-max is a complete codec: `encode` writes a file, `decode` returns the original blocks bit for bit. It is
-written in Python with numba and decodes about 0.5 MB/s on one CPU core (486 kB/s on an AMD EPYC 7542), so it is a
-research reference, not a format for shipping games.
+written in Python with numba and decodes about 0.65 MB/s on one CPU core (647 kB/s on an AMD EPYC 9124; 3.5 MB/s
+with 8 processes on 8 cores), so it is a research reference, not a format for shipping games.
 
 ## Results
 

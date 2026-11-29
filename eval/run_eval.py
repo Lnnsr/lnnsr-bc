@@ -12,7 +12,7 @@ Sizes are in bits per texel over whole 4x4 blocks (raw BC1/BC4 = 4, BC5/BC7 = 8)
 set. "LNNSR-strong" is bcmix without its zstd fallback; "+ fallback" takes the smaller of bcmix and zstd -19 plus the
 24-byte file header for each texture, as the encoder does. Decoding (bit-exact check) uses the GPU when bcmix was
 built with CUDA, else the CPU decoder, which is much slower. LNNSR-max encodes and decodes every texture on the CPU
-(about 0.5 MB/s per process) and checks the round trip; its training is sequential and takes up to an hour per set.
+(about 0.65 MB/s per process) and checks the round trip; its training is sequential and takes up to an hour per set.
 Standard library only (LNNSR-max needs numpy and numba).
 """
 import argparse

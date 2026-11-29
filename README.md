@@ -12,7 +12,7 @@ the accompanying paper.
 |---|---|---|
 | folder | `strong/`: the bcmix library (C++17, CUDA) | `max/`: a Python package (numba) |
 | formats | BC1, BC4, BC5, BC7 | BC1, BC7 |
-| decoder | GPU, 0.28-0.74 GB/s of BC data on an RTX PRO 4500; CPU reference decoder | CPU, about 0.5 MB/s per core |
+| decoder | GPU, 0.28-0.74 GB/s of BC data on an RTX PRO 4500; CPU reference decoder | CPU, about 0.65 MB/s per core |
 | model | 4 endpoint contexts, trained static tables plus adaptive tables per band of 32 block rows | 10 endpoint contexts, everything adaptive, one sequential pass |
 | meant for | delivery and installation of games | reference: how far the approach goes without parallel decoding |
 
@@ -44,10 +44,11 @@ about 89 s with bc7e plus RDO.
 
 ### LNNSR-max
 
-LNNSR-max is smaller than LNNSR-strong on every set it covers, and decodes 600 to 1,500 times more slowly: 486 kB/s
-on one core of an AMD EPYC 7542 (encoding 232 kB/s; the encoder codes every texture twice and keeps the smaller
-file). Its files are at most 0.07% larger than the model's ideal code length. The chunked column codes every
-texture as independent chunks of 2 block rows, each starting from the trained statistics (random access).
+LNNSR-max is smaller than LNNSR-strong on every set it covers, and decodes about 430 to 1,100 times more slowly:
+647 kB/s on one core of an AMD EPYC 9124, 3.5 MB/s with 8 processes on 8 cores (encoding 232 kB/s on one core of
+an AMD EPYC 7542; the encoder codes every texture twice and keeps the smaller file).
+Its files are at most 0.07% larger than the model's ideal code length. The chunked column codes every texture as
+independent chunks of 2 block rows, each starting from the trained statistics (random access).
 
 | set | textures | zstd -19 | xz -9e | LNNSR-strong (with fallback) | LNNSR-max | LNNSR-max, 16 KiB chunks |
 |---|---:|---:|---:|---:|---:|---:|

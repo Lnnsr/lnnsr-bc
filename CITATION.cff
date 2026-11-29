@@ -2,10 +2,11 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "LNNSR: lossless recompression of GPU block-compressed textures (LNNSR-strong, the bcmix library with a GPU decoder, and LNNSR-max)"
 type: software
-version: 1.0.0
+version: 1.0.2
 date-released: 2026-11-29
 repository-code: "https://github.com/Lnnsr/lnnsr"
 url: "https://github.com/Lnnsr/lnnsr"
+doi: 10.5281/zenodo.24654857
 authors:
   - family-names: Tuntoolavest
     given-names: Vorapon

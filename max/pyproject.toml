@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "LNNSR-max: lossless recompression of BC1 / BC7 textures with a sequential context-mixing model"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "numba>=0.58"]
 
 [project.scripts]

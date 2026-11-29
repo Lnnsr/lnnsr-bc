@@ -25,7 +25,7 @@ required.
   used commit b9438627
 - for the `xubc7_poly` set only (LNNSR-max): `basisu` of Basis Universal (https://github.com/BinomialLLC/basis_universal),
   commit 073eb6a0 in the paper
-- Python 3.8+ with numpy and Pillow (only `prepare_game.py` needs them), `unzip`, and bash
+- Python 3.10+ with numpy and Pillow (only `prepare_game.py` needs them), `unzip`, and bash
 - about 15 GB of disk space for the source images and the encoded files
 
 ## Steps
@@ -73,9 +73,10 @@ anything; the Bistro and Sponza textures require attribution (CC BY 4.0).
 ## Expected results
 
 The paper's numbers for the full test sets (bits per texel over whole 4 x 4 blocks; raw BC1/BC4 = 4, BC5/BC7 = 8).
-`run_eval.py` should give the same values for every set except the two BC7 RDO sets: `encode.sh` runs the RDO
-encoder single-threaded so that its output is reproducible, while the paper's RDO files came from a multi-threaded
-run, so those two rows can differ slightly.
+`run_eval.py` should give the same values for every set. For the two BC7 RDO sets this needs
+`RDO_THREADS=paper eval/encode.sh ...`, which runs the RDO encoder with the paper's thread counts (32 for
+bc7_rdo_poly, 24 for bc7_rdo_game) and reproduces the paper's files byte for byte. By default `encode.sh` runs it
+single-threaded, and those two rows then differ slightly (sizes within about 0.03%).
 
 | set | test textures | zstd -19 | xz -9e | LNNSR-strong | + zstd fallback | LNNSR-max (`--max`) |
 |---|---:|---:|---:|---:|---:|---:|

@@ -8,8 +8,8 @@ trained per game, and decodes thousands of block rows in parallel on the GPU. De
 the original block data, byte for byte.
 
 bcmix is the implementation of LNNSR-strong (Lossless Neighbor-Network Shared-Row Recompression), the GPU model of
-the LNNSR-BC family described in the accompanying paper. Results, and how it compares with the family's sequential
-CPU model LNNSR-max ([../max](../max/README.md)), are in the repository's [README](../README.md).
+the two LNNSR models described in the accompanying paper. Results, and how it compares with the sequential CPU
+model LNNSR-max ([../max](../max/README.md)), are in the repository's [README](../README.md).
 
 ## Building
 
@@ -24,6 +24,10 @@ cmake --build build -j
 
 `CMAKE_CUDA_ARCHITECTURES` defaults to the GPU of the build machine (`native`). Without a CUDA compiler, or with
 `-DBCMIX_CUDA=OFF`, the library is built with the CPU decoder only.
+
+On Windows, the CPU-only build works with MSYS2 (UCRT64 toolchain with CMake, Ninja and zstd):
+`cmake -S strong -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBCMIX_CUDA=OFF`. Run the programs from the UCRT64
+shell, or put its `bin` folder on `PATH`, so that they find the runtime DLLs.
 
 ## Command-line tool
 

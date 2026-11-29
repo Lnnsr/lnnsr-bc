@@ -5,8 +5,8 @@ Lossless recompression of GPU block-compressed textures (BC1, BC4, BC5, BC7).
 Games ship textures already block-compressed, then pack them with a general-purpose compressor such as zstd. LNNSR
 (Lossless Neighbor-Network Shared-Row Recompression) replaces that last step: it models the blocks' structure
 (headers, endpoints, indices) with a context-mixing model, predicts each texel's index from decoded neighbor pixels,
-and returns the identical block data, byte for byte. This repository holds the two models of the LNNSR-BC family
-described in the accompanying paper.
+and returns the identical block data, byte for byte. This repository holds the two LNNSR models described in
+the accompanying paper.
 
 | | [LNNSR-strong](strong/README.md) | [LNNSR-max](max/README.md) |
 |---|---|---|

@@ -1,7 +1,7 @@
 # LNNSR-max
 
-Lossless recompression of BC1 and BC7 textures with a sequential context-mixing model: LNNSR-max, the CPU reference
-model of the LNNSR-BC family described in the accompanying paper. It shows how far the approach goes when decoding
+Lossless recompression of BC1 and BC7 textures with a sequential context-mixing model: LNNSR-max, the sequential CPU
+model described in the accompanying paper. It shows how far the approach goes when decoding
 does not have to be parallel. Its GPU-decodable version, LNNSR-strong, is the C++ / CUDA library in the parent folder
 (bcmix).
 
@@ -31,7 +31,7 @@ described in [../eval](../eval/README.md); `python eval/run_eval.py ... --max` r
 
 ## Installing
 
-Python 3.9 or newer with numpy and numba:
+Python 3.10 or newer with numpy and numba:
 
 ```sh
 pip install ./max          # from the bcmix repository; installs the lnnsr-max command

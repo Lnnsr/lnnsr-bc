@@ -57,6 +57,18 @@ Both stream kinds are rANS streams whose decoder state starts with the stream's 
 * **Pass 2** (indices): 32-bit state in [2^16, 2^32), renormalized 16 bits at a time; the first word pair is the
   high half, then the low half of the state; words are little-endian. Symbols use 10-bit frequencies.
 
+An adaptive slot of the endpoint model holds bit counts n0 and n1 (16 bits each). Its probability of a 1 bit, in
+1/4096, is computed in exactly this order (`count_probability` in `src/mixer.hpp`):
+
+1. q = (5 n1 + 2) / (5 (n0 + n1) + 4), one IEEE single-precision division rounded to nearest. Both operands are
+   integers below 2^24, so they are exact in single precision.
+2. p = trunc(4096 q). The multiplication is exact; the conversion truncates.
+3. p is clamped to [1, 4095].
+
+In rare cases p differs from the rational floor(4096 (5 n1 + 2) / (5 (n0 + n1) + 4)); version 1 is defined by the
+rounded quotient. A decoder on an API whose division is not correctly rounded (Direct3D and Vulkan allow 2.5 ULP)
+must compute the correctly rounded quotient another way, for example with integer long division.
+
 What each stream holds, symbol by symbol, is defined by the model code: `code_header` and the endpoint lane
 (`src/*/endpoints.hpp`) for pass 1, `code_texel` for pass 2, in the order given in `src/passes.hpp`. Every symbol's
 probability depends on what was decoded before it, so the code is the specification, as for any context-mixing

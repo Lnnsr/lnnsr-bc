@@ -4,8 +4,8 @@ title: "LNNSR: lossless recompression of GPU block-compressed textures (LNNSR-st
 type: software
 version: 1.0.2
 date-released: 2026-11-29
-repository-code: "https://github.com/Lnnsr/lnnsr"
-url: "https://github.com/Lnnsr/lnnsr"
+repository-code: "https://github.com/Lnnsr/lnnsr-bc"
+url: "https://github.com/Lnnsr/lnnsr-bc"
 doi: 10.5281/zenodo.24654857
 authors:
   - family-names: Tuntoolavest

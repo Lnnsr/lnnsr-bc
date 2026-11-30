@@ -67,7 +67,15 @@ An adaptive slot of the endpoint model holds bit counts n0 and n1 (16 bits each)
 
 In rare cases p differs from the rational floor(4096 (5 n1 + 2) / (5 (n0 + n1) + 4)); version 1 is defined by the
 rounded quotient. A decoder on an API whose division is not correctly rounded (Direct3D and Vulkan allow 2.5 ULP)
-must compute the correctly rounded quotient another way, for example with integer long division.
+can compute the same p with integers only (`count_probability_integer` in `src/mixer.hpp`):
+
+1. a = 5 n1 + 2 and b = 5 (n0 + n1) + 4, so 0 < a < b < 2^24.
+2. Find the s >= 0 with a 2^s < b <= a 2^(s+1).
+3. m = floor(a 2^(24+s) / b), rounded half to even by its remainder (64-bit integers suffice).
+4. p = floor(m / 2^(12+s)), clamped to [1, 4095].
+
+This gives the same p as the single-precision formula for all 2^32 pairs of 16-bit counts;
+`tools/probability_check.cpp` (built as `bcmix_probability_check`) checks every pair.
 
 What each stream holds, symbol by symbol, is defined by the model code: `code_header` and the endpoint lane
 (`src/*/endpoints.hpp`) for pass 1, `code_texel` for pass 2, in the order given in `src/passes.hpp`. Every symbol's

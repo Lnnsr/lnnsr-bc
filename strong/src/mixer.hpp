@@ -87,6 +87,25 @@ BCMIX_HD inline int count_probability(Count c) {
     return p < 1 ? 1 : (p > 4095 ? 4095 : p);
 }
 
+// The same probability with integer arithmetic only, for decoders on APIs whose float division is not correctly
+// rounded (Direct3D and Vulkan allow 2.5 ULP). With a = 5 n1 + 2 and b = 5 (n0 + n1) + 4, 0 < a < b < 2^24. Find s
+// with a 2^s < b <= a 2^(s+1), so that a/b lies in [2^-(s+1), 2^-s); the float nearest to a/b is then m 2^-(24+s),
+// m = a 2^(24+s) / b rounded half to even (m = 2^24 when the rounding carries, which is exact too). Multiplying by
+// 4096 is exact, so trunc(4096 q) = m >> (12 + s). Equal to count_probability for all 2^32 counts
+// (tools/probability_check.cpp checks every one); the decoders keep using count_probability.
+BCMIX_HD inline int count_probability_integer(Count c) {
+    const u64 n0 = c & 0xffff, n1 = c >> 16;
+    const u64 a = 5 * n1 + 2, b = 5 * (n0 + n1) + 4;
+    int s = 0;
+    while ((a << (s + 1)) < b) s++;
+    const u64 num = a << (24 + s);   // < 2 b 2^24 < 2^45
+    u64 m = num / b;
+    const u64 r = num - m * b;
+    if (2 * r > b || (2 * r == b && (m & 1))) m++;
+    const int p = static_cast<int>(m >> (12 + s));
+    return p < 1 ? 1 : (p > 4095 ? 4095 : p);
+}
+
 BCMIX_HD inline int clamp_logit(i64 dot) {
     const int d = static_cast<int>(dot >> 16);
     return d < -2047 ? -2047 : (d > 2047 ? 2047 : d);

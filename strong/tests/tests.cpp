@@ -13,6 +13,7 @@
 #include "bcn/format.hpp"
 #include "bitstream.hpp"
 #include "container.hpp"
+#include "mixer.hpp"
 #include "rans.hpp"
 #include "tables.hpp"
 
@@ -124,6 +125,26 @@ void test_rans() {
     }
     CHECK(ok);
     CHECK(d2.p == d2.end);
+}
+
+// The integer-only slot probability equals the float formula of the format. A quick sample here (small counts, the
+// edges and random counts); tools/probability_check.cpp checks all 2^32 counts.
+void test_count_probability() {
+    using mixer::Count;
+    auto same = [](u32 n0, u32 n1) {
+        const Count c = n0 | (n1 << 16);
+        return mixer::count_probability(c) == mixer::count_probability_integer(c);
+    };
+    int bad = 0;
+    for (u32 n1 = 0; n1 < 512; n1++)
+        for (u32 n0 = 0; n0 < 512; n0++) bad += !same(n0, n1);
+    for (u32 v = 0; v <= 0xffff; v++) bad += !same(v, 0) + !same(0, v) + !same(v, v) + !same(0xffff, v) + !same(v, 0xffff);
+    std::mt19937 rng(11);
+    for (int i = 0; i < 1000000; i++) bad += !same(rng() & 0xffff, rng() & 0xffff);
+    CHECK(bad == 0);
+    CHECK(mixer::count_probability_integer(0) == 2048);
+    CHECK(mixer::count_probability_integer(0xffffu) == 1);
+    CHECK(mixer::count_probability_integer(0xffff0000u) == 4095);
 }
 
 void test_tables() {
@@ -431,6 +452,7 @@ void run(const char* name, const std::function<void()>& test) {
 int main() {
     run("bitstream", test_bitstream);
     run("rans", test_rans);
+    run("count probability", test_count_probability);
     run("tables", test_tables);
     run("block formats", test_block_formats);
     for (Format f : {Format::BC1, Format::BC4, Format::BC5, Format::BC7})

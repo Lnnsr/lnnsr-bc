@@ -24,7 +24,8 @@ per texel (raw BC1 / BC4 = 4, BC5 / BC7 = 8). Every file was checked to decode b
 
 ### LNNSR-strong
 
-Decode speed is for the whole set in one call on an NVIDIA RTX PRO 4500 (Blackwell).
+Decode speed is GPU kernel time for the whole set in one call on an NVIDIA RTX PRO 4500 (Blackwell), with the data
+already in GPU memory.
 
 | set | textures | zstd -19 | LNNSR-strong | with zstd fallback | GPU decode |
 |---|---:|---:|---:|---:|---:|
@@ -36,8 +37,9 @@ Decode speed is for the whole set in one call on an NVIDIA RTX PRO 4500 (Blackwe
 | BC5, Poly Haven normal maps | 38 | 7.396 | 6.340 (-14.3%) | 6.317 (-14.6%) | 0.38 GB/s |
 
 LNNSR-strong trades decoding speed for size. zstd decodes about 1.1 GB/s on one CPU core and is the better choice
-where decode time matters most; LNNSR-strong is meant for install and download time. It consumes compressed data at
-1.3 Gbit/s or more, faster than most connections deliver it, so decoding can run while a game downloads. It is not
+where decode time matters most; LNNSR-strong is meant for install and download time. Including host-side parsing
+and the copies between host and GPU, it consumes compressed data at 1.1 Gbit/s or more, faster than most connections
+deliver it, so decoding can run while a game downloads. It is not
 designed for run-time loading. Training took 11-127 s and encoding 13-153 s per set on 8 CPU cores. Encoding a
 2048x2048 BC7 texture takes about 2 s on one core, against about 41 s for producing the BC7 itself with bc7e and
 about 89 s with bc7e plus RDO.

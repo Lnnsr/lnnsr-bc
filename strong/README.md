@@ -7,7 +7,7 @@ replaces that last step: it models the blocks' structure (headers, endpoints, in
 trained per game, and decodes thousands of block rows in parallel on the GPU. Decoding is bit-exact: the output is
 the original block data, byte for byte.
 
-bcmix is the implementation of LNNSR-strong (Lossless Neighbor-Network Shared-Row Recompression), the GPU model of
+bcmix is the implementation of LNNSR-strong (Lossless Neighbour-Network Shared-Row Recompression), the GPU model of
 the two LNNSR models described in the accompanying paper. Results, and how it compares with the sequential CPU
 model LNNSR-max ([../max](../max/README.md)), are in the repository's [README](../README.md).
 
